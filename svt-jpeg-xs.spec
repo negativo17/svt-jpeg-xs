@@ -6,7 +6,7 @@
 
 Name:           svt-jpeg-xs
 Version:        0.10.0%{!?tag:~%{date}git%{shortcommit0}}
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Intel SVT implementation of ISO/IEC 21122 protocol
 License:        BSD-2-Clause-Patent
 URL:            https://github.com/OpenVisualCloud/SVT-JPEG-XS
@@ -18,10 +18,14 @@ Source0:        %{url}/archive/v%{version}/SVT-JPEG-XS-v%{version}.tar.gz
 Source0:        %{url}/archive/%{commit0}.tar.gz#/SVT-JPEG-XS-%{shortcommit0}.tar.gz
 %endif
 
+# Use the system cpuinfo and GoogleTest:
+Patch0:         %{name}-unbundle.patch
+
 BuildRequires:  cmake >= 3.16
-BuildRequires:  cpuinfo-devel
 BuildRequires:  gcc-c++ >= 9.4.0
+BuildRequires:  gtest-devel
 %ifarch x86_64
+BuildRequires:  cpuinfo-devel
 BuildRequires:  nasm >= 2.14
 %endif
 
@@ -51,12 +55,17 @@ the ISO/IEC 21122 protocol.
 %autosetup -p1 -n SVT-JPEG-XS-%{commit0}
 %endif
 
+rm -r third_party
+
 %build
-%cmake
+%cmake -DBUILD_TESTING=ON
 %cmake_build
 
 %install
 %cmake_install
+
+%check
+%ctest
 
 %files
 %license LICENSE.md
@@ -75,6 +84,10 @@ the ISO/IEC 21122 protocol.
 %{_bindir}/SvtJpegxsSampleEncoder
 
 %changelog
+* Fri Jan 01 2027 Simone Caronni <negativo17@gmail.com> - 0.10.0-2
+- Use system cpuinfo and GoogleTest.
+- Run unit tests.
+
 * Wed Dec 30 2026 Simone Caronni <negativo17@gmail.com> - 0.10.0-1
 - Update to 0.10.0.
 - Switch to NASM.
